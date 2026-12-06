@@ -3743,6 +3743,56 @@
       .studio-hint-row #snapBadge { font-size: .42rem; }
       .workspace-topbar h2 { font-size: 1.4rem; }
     }
+    .studio-brand strong { font-size: .96rem; }
+    .studio-brand small { font-size: .6rem; }
+    .studio-header-context { font-size: .68rem; }
+    .studio-header .workspace-date { font-size: .7rem; }
+    #themeToggle { font-size: .72rem; }
+    .theme-toggle-icon { font-size: .88rem; }
+    .studio-project-card strong { font-size: .92rem; }
+    .studio-project-card small { font-size: .72rem; }
+    .sidebar-caption,
+    .workspace-kicker { font-size: .66rem; }
+    .sidebar-nav a,
+    .sidebar-nav button { font-size: .8rem; }
+    .sidebar-help p,
+    .guide-welcome p,
+    .guide-steps p,
+    .guide-tip p { font-size: .78rem; }
+    .sidebar-help a,
+    .guide-tip button { font-size: .74rem; }
+    .panel > .section-label,
+    .panel .tool-menu > .section-label,
+    .room-view-toolbar > .section-label { font-size: .82rem; }
+    .panel .field label { font-size: .75rem; }
+    .workspace-topbar p { font-size: .78rem; }
+    .room-view-button,
+    .room-view-reset { font-size: .74rem; }
+    #widthLabel,
+    #lengthLabel { font-size: .74rem; }
+    .studio-command-copy strong { font-size: .75rem; }
+    .studio-command-copy small { font-size: .7rem; }
+    .studio-bottom-bar .history-row .btn-secondary,
+    .studio-bottom-bar .btn-export { font-size: .72rem; }
+    .studio-hint-row .hint,
+    .studio-hint-row #snapBadge { font-size: .65rem; }
+    .guide-head strong { font-size: .84rem; }
+    .guide-head > div:nth-child(2) span { font-size: .62rem; }
+    .guide-label,
+    .guide-tip > span { font-size: .65rem; }
+    .guide-steps p { font-size: .78rem; }
+    .fit-status-copy strong { font-size: .82rem; }
+    .fit-status-copy p { font-size: .76rem; }
+    .clearance-toggle { font-size: .68rem; }
+    .fit-issue-list li { font-size: .72rem; }
+    @media (max-width: 700px) {
+      .sidebar-nav a,
+      .sidebar-nav button { font-size: .78rem; }
+      .room-view-button,
+      .room-view-reset { font-size: .68rem; }
+      .studio-hint-row .hint,
+      .studio-hint-row #snapBadge { font-size: .6rem; }
+    }
   </style>
 </head>
 <body class="light">
@@ -4242,7 +4292,10 @@
   function enterApp() {
     const landing = document.getElementById('landing');
     landing.classList.add('hidden');
-    setTimeout(() => { landing.style.display = 'none'; }, 500);
+    setTimeout(() => {
+      landing.style.display = 'none';
+      fitRoomToPreview();
+    }, 500);
   }
 
   // Subtle cursor parallax on the opening screen.
@@ -4360,6 +4413,7 @@
     const layouts = getLayouts();
     layouts[name] = {
       roomW, roomL,
+      canvasSize: Math.max(roomW, roomL) * scale,
       pieces: pieces.map(p => ({ ...p })),
       markers: markers.map(m => ({ ...m })),
       savedAt: new Date().toLocaleString(),
@@ -4416,10 +4470,9 @@
     // restore room
     roomW = layout.roomW;
     roomL = layout.roomL;
-    scale = CANVAS / Math.max(roomW, roomL);
-
-    roomBox.style.width  = (roomW * scale) + 'px';
-    roomBox.style.height = (roomL * scale) + 'px';
+    const savedCanvasSize = Number(layout.canvasSize) || CANVAS;
+    const savedScale = savedCanvasSize / Math.max(roomW, roomL);
+    fitRoomToPreview(savedScale, false);
     document.getElementById('roomWidth').value  = roomW;
     document.getElementById('roomLength').value = roomL;
     widthLabel.textContent  = roomW + ' cm';
@@ -4427,7 +4480,8 @@
 
     // restore pieces
     layout.pieces.forEach(saved => {
-      const p = { ...saved };
+      const positionRatio = scale / savedScale;
+      const p = { ...saved, x: saved.x * positionRatio, y: saved.y * positionRatio };
       pieces.push(p);
       colorCursor = Math.max(colorCursor, p.colorIdx + 1);
       nextId      = Math.max(nextId, p.id + 1);
@@ -5066,6 +5120,39 @@
   let outsideIds = new Set();
   let clearanceIds = new Set();
 
+  function getRoomCanvasLimit() {
+    const wrap = document.getElementById('roomWrap');
+    if (!wrap || !wrap.clientWidth || !wrap.clientHeight) return CANVAS;
+
+    const styles = getComputedStyle(wrap);
+    const horizontalPadding = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+    const verticalPadding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+    const availableWidth = wrap.clientWidth - horizontalPadding - lengthLabel.getBoundingClientRect().width - 22;
+    const availableHeight = wrap.clientHeight - verticalPadding - widthLabel.getBoundingClientRect().height - 28;
+    return Math.max(1, Math.min(CANVAS, availableWidth, availableHeight));
+  }
+
+  function fitRoomToPreview(sourceScale = scale, rescalePositions = true) {
+    const previousScale = sourceScale > 0 ? sourceScale : 1;
+    const size = getRoomCanvasLimit();
+    scale = roomW && roomL ? size / Math.max(roomW, roomL) : 1;
+    roomBox.style.width = (roomW && roomL ? roomW * scale : size) + 'px';
+    roomBox.style.height = (roomW && roomL ? roomL * scale : size) + 'px';
+
+    if (!roomW || !roomL || !rescalePositions) return;
+    const ratio = scale / previousScale;
+    if (Math.abs(ratio - 1) < 0.0001) return;
+
+    pieces.forEach(piece => {
+      piece.x *= ratio;
+      piece.y *= ratio;
+      clampPiece(piece);
+      updateEl(piece);
+    });
+    markers.forEach(drawMarker);
+    checkOverlaps();
+  }
+
   // ── UNDO / REDO ──
   // Store a full copy of the layout *before* a change. Undo pops that copy
   // back; redo keeps the state we just left. Drag only commits if the piece
@@ -5081,6 +5168,7 @@
   function snapshotState() {
     return JSON.parse(JSON.stringify({
       roomW, roomL,
+      canvasSize: roomW && roomL ? Math.max(roomW, roomL) * scale : CANVAS,
       pieces, markers,
       nextId, colorCursor, markerNextId, selectedId, editingId
     }));
@@ -5121,17 +5209,20 @@
     editingId = snap.editingId || null;
 
     if (roomW && roomL) {
-      scale = CANVAS / Math.max(roomW, roomL);
-      roomBox.style.width  = (roomW * scale) + 'px';
-      roomBox.style.height = (roomL * scale) + 'px';
+      const savedCanvasSize = Number(snap.canvasSize) || CANVAS;
+      const savedScale = savedCanvasSize / Math.max(roomW, roomL);
+      fitRoomToPreview(savedScale, false);
+      const positionRatio = scale / savedScale;
+      pieces.forEach(piece => {
+        piece.x *= positionRatio;
+        piece.y *= positionRatio;
+      });
       document.getElementById('roomWidth').value  = roomW;
       document.getElementById('roomLength').value = roomL;
       widthLabel.textContent  = roomW + ' cm';
       lengthLabel.textContent = roomL + ' cm';
     } else {
-      scale = 1;
-      roomBox.style.width  = CANVAS + 'px';
-      roomBox.style.height = CANVAS + 'px';
+      fitRoomToPreview(1, false);
       document.getElementById('roomWidth').value  = '';
       document.getElementById('roomLength').value = '';
       widthLabel.textContent  = '— cm';
@@ -5178,12 +5269,9 @@
     roomBox.classList.remove('has-room');
     void roomBox.offsetWidth;
     roomBox.classList.add('has-room');
-    scale = CANVAS / Math.max(w, l);
-
-    roomBox.style.width  = (roomW * scale) + 'px';
-    roomBox.style.height = (roomL * scale) + 'px';
     widthLabel.textContent  = roomW + ' cm';
     lengthLabel.textContent = roomL + ' cm';
+    fitRoomToPreview();
 
     // re-render all pieces at new scale
     pieces.forEach(p => {
@@ -5581,7 +5669,12 @@
     room3DZoom = Math.max(.65, Math.min(1.8, room3DZoom * (event.deltaY < 0 ? 1.08 : .92)));
     render3DRoom();
   }, { passive: false });
-  window.addEventListener('resize', render3DRoom);
+  window.addEventListener('resize', () => {
+    requestAnimationFrame(() => {
+      fitRoomToPreview();
+      render3DRoom();
+    });
+  });
 
   // ── SELECT ──
   function selectPiece(id) {
@@ -5916,10 +6009,9 @@
     document.getElementById('furnWidth').value  = '';
     document.getElementById('furnLength').value = '';
 
-    roomBox.style.width  = CANVAS + 'px';
-    roomBox.style.height = CANVAS + 'px';
     widthLabel.textContent  = '— cm';
     lengthLabel.textContent = '— cm';
+    fitRoomToPreview(1, false);
 
     renderList();
     renderMarkerList();
@@ -5990,6 +6082,10 @@
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
