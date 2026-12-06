@@ -3743,48 +3743,67 @@
       .studio-hint-row #snapBadge { font-size: .42rem; }
       .workspace-topbar h2 { font-size: 1.4rem; }
     }
-    .studio-brand strong { font-size: .96rem; }
-    .studio-brand small { font-size: .6rem; }
-    .studio-header-context { font-size: .68rem; }
-    .studio-header .workspace-date { font-size: .7rem; }
-    #themeToggle { font-size: .72rem; }
+    .studio-brand strong { font-size: 1rem; }
+    .studio-brand small { font-size: .64rem; }
+    .studio-header-context { font-size: .72rem; }
+    .studio-header .workspace-date { font-size: .74rem; }
+    #themeToggle { font-size: .76rem; }
     .theme-toggle-icon { font-size: .88rem; }
-    .studio-project-card strong { font-size: .92rem; }
-    .studio-project-card small { font-size: .72rem; }
+    .studio-project-card strong { font-size: .96rem; }
+    .studio-project-card small { font-size: .76rem; }
     .sidebar-caption,
-    .workspace-kicker { font-size: .66rem; }
+    .workspace-kicker { font-size: .7rem; }
     .sidebar-nav a,
-    .sidebar-nav button { font-size: .8rem; }
+    .sidebar-nav button { font-size: .88rem; }
     .sidebar-help p,
     .guide-welcome p,
     .guide-steps p,
-    .guide-tip p { font-size: .78rem; }
+    .guide-tip p { font-size: .84rem; }
     .sidebar-help a,
-    .guide-tip button { font-size: .74rem; }
+    .guide-tip button { font-size: .8rem; }
     .panel > .section-label,
     .panel .tool-menu > .section-label,
-    .room-view-toolbar > .section-label { font-size: .82rem; }
-    .panel .field label { font-size: .75rem; }
-    .workspace-topbar p { font-size: .78rem; }
+    .room-view-toolbar > .section-label { font-size: .86rem; }
+    .panel .field label { font-size: .78rem; }
+    .workspace-topbar p { font-size: .84rem; }
     .room-view-button,
-    .room-view-reset { font-size: .74rem; }
+    .room-view-reset { font-size: .8rem; }
     #widthLabel,
-    #lengthLabel { font-size: .74rem; }
-    .studio-command-copy strong { font-size: .75rem; }
-    .studio-command-copy small { font-size: .7rem; }
+    #lengthLabel { font-size: .8rem; }
+    .studio-command-copy strong { font-size: .82rem; }
+    .studio-command-copy small { font-size: .75rem; }
     .studio-bottom-bar .history-row .btn-secondary,
-    .studio-bottom-bar .btn-export { font-size: .72rem; }
+    .studio-bottom-bar .btn-export { font-size: .78rem; }
     .studio-hint-row .hint,
-    .studio-hint-row #snapBadge { font-size: .65rem; }
-    .guide-head strong { font-size: .84rem; }
-    .guide-head > div:nth-child(2) span { font-size: .62rem; }
+    .studio-hint-row #snapBadge { font-size: .68rem; }
+    .guide-head strong { font-size: .88rem; }
+    .guide-head > div:nth-child(2) span { font-size: .66rem; }
     .guide-label,
-    .guide-tip > span { font-size: .65rem; }
-    .guide-steps p { font-size: .78rem; }
-    .fit-status-copy strong { font-size: .82rem; }
-    .fit-status-copy p { font-size: .76rem; }
-    .clearance-toggle { font-size: .68rem; }
-    .fit-issue-list li { font-size: .72rem; }
+    .guide-tip > span { font-size: .68rem; }
+    .guide-steps p { font-size: .84rem; }
+    .fit-status-copy strong { font-size: .88rem; }
+    .fit-status-copy p { font-size: .82rem; }
+    .clearance-toggle { font-size: .74rem; }
+    .fit-issue-list li { font-size: .78rem; }
+    @media (min-width: 701px) {
+      .app {
+        height: auto;
+        min-height: calc(100vh + 140px);
+        overflow: visible;
+      }
+      .panel,
+      .preview-panel,
+      .dashboard-guide {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+      .panel { position: relative; }
+      .preview-panel { min-height: 760px; }
+    }
+    @media (min-width: 981px) {
+      .app { grid-template-rows: 58px auto; }
+    }
     @media (max-width: 700px) {
       .sidebar-nav a,
       .sidebar-nav button { font-size: .78rem; }
@@ -6082,6 +6101,7 @@
 </script>
 </body>
 </html>
+
 
 
 
